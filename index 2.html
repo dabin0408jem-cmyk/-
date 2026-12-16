@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MY KUJI</title>
+<style>
+:root{--bg:#17131b;--panel:#28212b;--ink:#fff8ef;--muted:#c2b5c2;--orange:#ef7626;--gold:#f8d16a;--line:#594653}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#633d38 0,#211923 43%,#120f16 100%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;min-height:100vh}
+main{max-width:1050px;margin:auto;padding:18px 12px 50px}header{text-align:center;padding:13px 0 18px}
+.kicker{font-size:10px;letter-spacing:.28em;color:#f4b18c;font-weight:900}h1{font-family:Georgia,serif;font-size:34px;letter-spacing:.12em;margin:7px 0 3px;color:#ffe6c6;text-shadow:0 3px 12px #0008}
+header p{font-size:12px;color:var(--muted);margin:0}
+.panel{background:linear-gradient(150deg,#332833ed,#211b26f2);border:1px solid #765b60;border-radius:17px;padding:14px;margin:11px 0;box-shadow:0 12px 30px #0005}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}h2{font-size:15px;margin:0}.muted{color:var(--muted);font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.stat{background:#17131c;border:1px solid #4b3a48;border-radius:10px;text-align:center;padding:9px}.stat strong{display:block;font-size:20px;color:#ffe0b4}.stat span{font-size:10px;color:var(--muted)}
+.notice{font-size:11px;line-height:1.55;color:#f3c6a8;background:#3c2a2b;border:1px solid #79504b;padding:9px 11px;border-radius:9px;margin:10px 0}
+.board-wrap{overflow-x:auto;padding:3px 0 10px;-webkit-overflow-scrolling:touch}
+.board{display:grid;grid-template-columns:repeat(10,minmax(66px,1fr));gap:7px;min-width:720px}
+.ticket{height:86px;position:relative;border:1px solid #ffd28e;border-radius:5px;overflow:hidden;padding:0;background:linear-gradient(145deg,#ffb34e 0%,#ef7626 48%,#bd4c20 100%);box-shadow:inset 0 0 0 3px #fff2d0aa,inset 0 0 0 5px #a94b25,0 3px 7px #0007;color:#552a1c;cursor:pointer}
+.ticket:before{content:"一番くじ";position:absolute;top:8px;left:0;right:0;font-size:9px;letter-spacing:.2em;font-weight:900;color:#fff3d5}
+.ticket .num{position:absolute;top:28px;left:0;right:0;font-family:Georgia,serif;font-size:22px;font-weight:bold;color:#fff4d6;text-shadow:0 2px 3px #813d24}
+.ticket:after{content:"PULL  TO  OPEN";position:absolute;bottom:8px;left:0;right:0;font-size:7px;letter-spacing:.12em;font-weight:900;color:#ffe2b2}
+.ticket:active{transform:translateY(1px)}
+.ticket.used{background:linear-gradient(145deg,#65545a,#382d39);border-color:#88737a;box-shadow:inset 0 0 0 3px #ffffff18;color:#ddd;cursor:default}
+.ticket.used:before{content:"OPENED";color:#d8c9ce}.ticket.used .num{color:#eee}.ticket.used:after{content:"SOLD OUT";color:#c9b7bf}
+.ticket.empty{opacity:.25;cursor:not-allowed}
+button{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:#ef842f;color:#29170f;font-weight:900;cursor:pointer}
+button.secondary{background:#413441;border:1px solid #705969;color:#fff1e8}button.danger{background:#663540;color:#ffe9ed}
+button:disabled{opacity:.4;cursor:not-allowed}
+.prize-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;margin-top:10px}
+.prize{display:flex;gap:8px;align-items:center;background:#1b1720;border:1px solid #594653;padding:7px;border-radius:10px;min-width:0}
+.prize img,.placeholder{width:48px;height:48px;object-fit:cover;border-radius:7px;background:#443340;flex:none}
+.placeholder{display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:11px}
+.rank{font-size:11px;color:var(--gold);font-weight:900}.pname{font-size:12px;font-weight:800;overflow-wrap:anywhere}.qty{font-size:10px;color:var(--muted);margin-top:2px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#settings{display:none}#settings.show{display:block}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.field label{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.field input{width:100%;min-width:0;background:#17131c;color:white;border:1px solid #594653;border-radius:8px;padding:10px;font-size:12px}
+hr{border:0;border-top:1px solid #594653;margin:13px 0}
+.modal{position:fixed;inset:0;background:#08060bdc;z-index:20;display:none;align-items:center;justify-content:center;padding:16px}.modal.show{display:flex}
+.modalbox{width:min(390px,100%);background:linear-gradient(150deg,#3c2b32,#1e1924);border:1px solid #a87962;border-radius:18px;padding:17px;text-align:center;box-shadow:0 20px 60px #000b}
+.modalbox h2{font-family:Georgia,serif;font-size:20px;color:#ffe4c3;margin:2px 0 5px}.modalbox p{font-size:11px;color:var(--muted);margin:0 0 14px}
+.seal-area{height:230px;display:grid;place-items:center;perspective:800px}
+.seal{width:190px;height:215px;position:relative;border-radius:7px;background:linear-gradient(145deg,#ffb34e,#e66d25 55%,#b94820);border:2px solid #ffd99b;box-shadow:inset 0 0 0 5px #fff3c5aa,inset 0 0 0 8px #a94b25,0 10px 25px #0008;overflow:hidden}
+.seal:before{content:"一番くじ";position:absolute;top:25px;left:0;right:0;font-size:19px;font-weight:900;letter-spacing:.18em;color:#fff1d1}
+.seal:after{content:"OPEN HERE";position:absolute;bottom:25px;left:0;right:0;font-size:10px;letter-spacing:.2em;color:#fff0cb;font-weight:900}
+.seal .ornament{position:absolute;left:0;right:0;top:82px;color:#fff1ce;font-family:Georgia,serif;font-size:31px}
+.tear-strip{position:absolute;left:8px;right:8px;top:0;height:100%;background:linear-gradient(145deg,#ffc36b,#e9782d);border-bottom:2px dashed #fff0c8;box-shadow:0 5px 12px #71331f66;transform-origin:top left;z-index:2;display:grid;place-items:center;transition:transform .85s cubic-bezier(.2,.75,.25,1),clip-path .85s}
+.tear-strip span{writing-mode:vertical-rl;font-size:11px;letter-spacing:.18em;color:#fff4d9;font-weight:900}
+.seal.open .tear-strip{transform:rotate(-24deg) translate(-125px,-25px);clip-path:polygon(0 0,100% 0,90% 25%,100% 48%,88% 70%,100% 100%,0 100%);opacity:0}
+.reveal{display:none;background:#fff0d4;color:#4c2a23;border:2px solid #d69a51;border-radius:10px;padding:13px 8px;position:absolute;inset:13px;z-index:1;align-content:center;justify-items:center}
+.reveal.show{display:grid}.reveal .r{font-size:25px;font-weight:1000;color:#a34c24}.reveal .n{font-size:14px;font-weight:900;margin-top:5px}.reveal img{width:82px;height:82px;object-fit:cover;border-radius:7px;margin-top:8px}
+#resultActions{display:none;margin-top:12px}.modal-actions{display:flex;justify-content:center;gap:8px;margin-top:12px}
+@media(max-width:430px){main{padding:12px 9px 35px}.panel{padding:11px}.board{min-width:720px}.ticket{height:80px}.formgrid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="kicker">OFFICIAL STYLE · YOUR PRIVATE LOTTERY</div><h1>MY KUJI</h1><p>원하는 봉투를 선택하고, 직접 뜯어서 당첨을 확인하세요</p></header>
+<section class="panel">
+ <div class="topline"><h2>KUJI DRAW BOARD</h2><span class="muted" id="status">추첨 준비 완료</span></div>
+ <div class="stats"><div class="stat"><strong id="remaining">60</strong><span>남은 쿠지</span></div><div class="stat"><strong id="drawn">0</strong><span>뜯은 쿠지</span></div><div class="stat"><strong id="total">60</strong><span>전체 쿠지</span></div></div>
+ <div class="notice" id="countNotice">쿠지 60장을 준비했어. 원하는 번호를 눌러 봉투를 뜯어봐!</div>
+ <div class="board-wrap"><div class="board" id="tickets"></div></div>
+ <div class="controls"><button class="secondary" onclick="resetDraw()">추첨 초기화</button><button class="secondary" onclick="toggleSettings()">쿠지 설정</button></div>
+</section>
+<section class="panel"><div class="topline"><h2>PRIZE LINEUP</h2><span class="muted">상품 구성</span></div><div id="prizeList" class="prize-list"></div></section>
+<section class="panel" id="settings">
+ <div class="topline"><h2>쿠지 설정</h2><button class="secondary" onclick="toggleSettings()">닫기</button></div>
+ <p class="muted">등급별 상품 수량의 합계는 60개가 되어야 해. 상품 사진은 선택 사항이야.</p>
+ <div class="formgrid">
+  <div class="field"><label>등급</label><input id="newRank" placeholder="예: A상"></div>
+  <div class="field"><label>상품명</label><input id="newName" placeholder="예: 치이카와 인형"></div>
+  <div class="field"><label>수량</label><input id="newQty" type="number" min="1" max="60" value="1"></div>
+  <div class="field"><label>상품 사진</label><input id="newImage" type="file" accept="image/*"></div>
+ </div>
+ <div class="controls"><button onclick="addPrize()">등급 추가</button><button class="secondary" onclick="loadSample()">60장 예시 구성</button><button class="danger" onclick="clearPrizes()">전체 삭제</button></div>
+ <p class="muted" style="margin-top:10px">상품 구성을 바꾸면 기존 추첨 결과가 초기화돼.</p>
+</section>
+<footer class="muted" style="text-align:center;margin-top:16px">MY KUJI · 10 × 6 DRAW BOARD</footer>
+</main>
+<div class="modal" id="modal">
+ <div class="modalbox">
+  <h2>YOUR KUJI</h2><p id="modalCaption">선택한 봉투를 뜯어보세요</p>
+  <div class="seal-area"><div class="seal" id="seal"><div class="reveal" id="reveal"><div class="r" id="winrank"></div><div class="n" id="winname"></div><img id="winimg" class="hidden" alt="당첨 상품"></div><div class="ornament">✦　✧　✦</div><div class="tear-strip"><span>HERE TO TEAR　✂</span></div></div></div>
+  <div id="tearActions" class="modal-actions"><button onclick="tearOpen()">봉투 뜯기</button><button class="secondary" onclick="closeModal()">취소</button></div>
+  <div id="resultActions" class="modal-actions"><button onclick="closeModal()">확인</button></div>
+ </div>
+</div>
+<script>
+const sample=[
+ {id:1,rank:"A상",name:"최상위 상품",qty:1,img:""},
+ {id:2,rank:"B상",name:"인형 / 큰 굿즈",qty:3,img:""},
+ {id:3,rank:"C상",name:"아크릴 굿즈",qty:6,img:""},
+ {id:4,rank:"D상",name:"키링 / 소품",qty:10,img:""},
+ {id:5,rank:"E상",name:"포토카드",qty:15,img:""},
+ {id:6,rank:"F상",name:"랜덤 소품",qty:25,img:""}
+];
+let prizes=JSON.parse(localStorage.getItem("mykuji_prizes")||"null")||sample;
+let outcomes=JSON.parse(localStorage.getItem("mykuji_outcomes")||"null");
+let opened=JSON.parse(localStorage.getItem("mykuji_opened")||"[]");
+let selected=null;
+function save(){localStorage.setItem("mykuji_prizes",JSON.stringify(prizes));localStorage.setItem("mykuji_outcomes",JSON.stringify(outcomes));localStorage.setItem("mykuji_opened",JSON.stringify(opened))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function totalQty(){return prizes.reduce((s,p)=>s+Number(p.qty),0)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeOutcomes(){let arr=[];prizes.forEach(p=>{for(let n=0;n<Number(p.qty);n++)arr.push(p.id)});outcomes=shuffle(arr);opened=[];save()}
+function ensureOutcomes(){if(!Array.isArray(outcomes)||outcomes.length!==totalQty()||opened.length>outcomes.length)makeOutcomes()}
+function render(){
+ const total=totalQty(),used=opened.length,left=Math.max(0,total-used);
+ document.getElementById("remaining").textContent=left;document.getElementById("drawn").textContent=used;document.getElementById("total").textContent=total;
+ document.getElementById("status").textContent=left?"원하는 봉투를 선택해":"모든 봉투를 개봉했어";
+ document.getElementById("countNotice").textContent=total===60?"총 60장 준비 완료. 가로 10장 × 세로 6장 중 원하는 봉투를 선택해!":`현재 상품 수량 합계는 ${total}장이야. 60칸을 모두 채우려면 상품 수량 합계를 60으로 맞춰줘.`;
+ document.getElementById("tickets").innerHTML=Array.from({length:60},(_,i)=>{let exists=i<total,usedOne=opened.includes(i);return `<button class="ticket ${usedOne?'used':''} ${exists?'':'empty'}" ${(!exists||usedOne)?'disabled':''} onclick="selectTicket(${i})" aria-label="쿠지 ${i+1}">${usedOne?'<span class="num">✓</span>':`<span class="num">${String(i+1).padStart(2,'0')}</span>`}</button>`}).join("");
+ document.getElementById("prizeList").innerHTML=prizes.map(p=>`<div class="prize">${p.img?`<img src="${p.img}" alt="">`:`<div class="placeholder">${esc(p.rank)}</div>`}<div><div class="rank">${esc(p.rank)}</div><div class="pname">${esc(p.name)}</div><div class="qty">${p.qty}개</div></div></div>`).join("")||'<p class="muted">등록된 상품이 없어.</p>';
+}
+function selectTicket(i){if(i>=totalQty()||opened.includes(i))return;selected=i;document.getElementById("seal").classList.remove("open");document.getElementById("reveal").classList.remove("show");document.getElementById("tearActions").style.display="flex";document.getElementById("resultActions").style.display="none";document.getElementById("modalCaption").textContent=`쿠지 번호 ${String(i+1).padStart(2,'0')} · 봉투를 뜯어보세요`;document.getElementById("modal").classList.add("show")}
+function tearOpen(){
+ if(selected===null||opened.includes(selected))return;
+ document.getElementById("tearActions").style.display="none";
+ document.getElementById("seal").classList.add("open");
+ const prizeId=outcomes[selected],p=prizes.find(x=>x.id===prizeId);
+ if(!p)return;
+ document.getElementById("winrank").textContent=p.rank;
+ document.getElementById("winname").textContent=p.name;
+ const im=document.getElementById("winimg");if(p.img){im.src=p.img;im.classList.remove("hidden")}else im.classList.add("hidden");
+ setTimeout(()=>{document.getElementById("reveal").classList.add("show");opened.push(selected);save();render();document.getElementById("resultActions").style.display="flex";document.getElementById("modalCaption").textContent="당첨 결과가 나왔어!"},650);
+}
+function closeModal(){document.getElementById("modal").classList.remove("show");selected=null}
+function resetDraw(){if(!confirm("모든 쿠지의 개봉 결과를 초기화할까?"))return;makeOutcomes();render();closeModal()}
+function toggleSettings(){document.getElementById("settings").classList.toggle("show")}
+function addPrize(){
+ const rank=document.getElementById("newRank").value.trim(),name=document.getElementById("newName").value.trim(),qty=Number(document.getElementById("newQty").value),file=document.getElementById("newImage").files[0];
+ if(!rank||!name||!Number.isInteger(qty)||qty<1||totalQty()+qty>60){alert("등급, 상품명, 수량을 확인해. 전체 수량은 60개를 넘을 수 없어.");return}
+ const add=img=>{prizes.push({id:Date.now()+Math.random(),rank,name,qty,img:img||""});makeOutcomes();render();document.getElementById("newRank").value="";document.getElementById("newName").value="";document.getElementById("newQty").value=1;document.getElementById("newImage").value=""};
+ if(file){const r=new FileReader();r.onload=()=>add(r.result);r.readAsDataURL(file)}else add("");
+}
+function loadSample(){if(!confirm("상품 구성을 60장 예시로 바꿀까? 기존 구성과 결과는 초기화돼."))return;prizes=sample.map(x=>({...x}));makeOutcomes();render()}
+function clearPrizes(){if(!confirm("상품 구성을 전부 삭제할까?"))return;prizes=[];makeOutcomes();render()}
+ensureOutcomes();render();
+</script>
+</body></html>
