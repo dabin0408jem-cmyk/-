@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MY KUJI</title>
+<style>
+:root{--bg:#17151d;--panel:#24212c;--panel2:#302b39;--ink:#fff8ef;--muted:#b8afbd;--orange:#ff8a24;--pink:#ffb0c9;--line:#494250;--gold:#ffd45c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#403044 0,#17151d 45%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 60px}
+header{text-align:center;padding:12px 0 20px}header .eyebrow{letter-spacing:.22em;color:var(--pink);font-size:11px;font-weight:800}h1{font-size:34px;letter-spacing:.08em;margin:7px 0 4px}header p{color:var(--muted);font-size:13px;margin:0}
+.panel{background:rgba(36,33,44,.94);border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0;box-shadow:0 12px 32px #0003}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px}
+input,select,button{font:inherit}input,select{min-width:0;background:#17151d;color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:11px 12px}input:focus,select:focus{outline:2px solid var(--orange)}
+button{border:0;border-radius:12px;padding:12px 15px;font-weight:800;cursor:pointer;color:#24170e;background:var(--orange)}button.secondary{background:#3a3442;color:var(--ink);border:1px solid var(--line)}button.danger{background:#592f3c;color:#ffe6ec}button:disabled{opacity:.4;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stat{background:#191720;border-radius:13px;padding:12px;text-align:center}.stat strong{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}
+.ticket{aspect-ratio:1.22/1;border-radius:12px;border:1px solid #ffc078;background:linear-gradient(145deg,#ffad46,#ef6b19);color:#57290d;font-weight:900;font-size:19px;box-shadow:inset 0 0 0 3px #ffffff24,0 4px 10px #0004;display:flex;align-items:center;justify-content:center;position:relative;padding:4px}
+.ticket:before{content:"✦";position:absolute;top:5px;left:8px;font-size:10px;color:#fff7d5}.ticket:after{content:"MY KUJI";position:absolute;bottom:5px;font-size:8px;letter-spacing:.16em;color:#fff1d2}
+.ticket.drawn{background:#49434f;color:#c6bdc9;border-color:#655d6b;box-shadow:none}.ticket.drawn:after{content:"DRAWN";color:#bdb4c1}.ticket:disabled{opacity:1}
+.prize-list{display:grid;gap:8px}.prize{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:#191720;border:1px solid var(--line);padding:9px;border-radius:13px}.prize img{width:64px;height:64px;object-fit:cover;border-radius:9px;background:#393440}.rank{font-size:12px;font-weight:900;color:var(--gold)}.pname{font-weight:800;font-size:14px}.qty{font-size:11px;color:var(--muted);margin-top:3px}
+.result{display:none;text-align:center;padding:22px 12px;border:1px solid #9d7135;background:linear-gradient(145deg,#49321e,#27202c);border-radius:18px;margin-top:14px}.result.show{display:block}.result .rankbig{font-size:35px;font-weight:1000;color:var(--gold)}.result .winname{font-size:18px;font-weight:900;margin-top:5px}.result img{width:120px;height:120px;object-fit:cover;border-radius:14px;margin-top:12px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}.field{flex:1;min-width:110px}.field input{width:100%}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}.hidden{display:none!important}
+@media(max-width:420px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.ticket{font-size:17px}.panel{padding:14px}.prize{grid-template-columns:54px 1fr auto}.prize img{width:54px;height:54px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">YOUR OWN LOTTERY</div><h1>MY KUJI</h1><p>직접 준비한 굿즈로 즐기는 나만의 랜덤 쿠지</p></header>
+<section class="panel">
+ <div class="row between"><h2>오늘의 쿠지</h2><span class="muted" id="status">추첨 준비 완료</span></div>
+ <div class="stats">
+  <div class="stat"><strong id="remaining">0</strong><span>남은 제비</span></div>
+  <div class="stat"><strong id="drawn">0</strong><span>뽑은 제비</span></div>
+  <div class="stat"><strong id="total">0</strong><span>전체 제비</span></div>
+ </div>
+ <div id="result" class="result" aria-live="polite"><div class="muted">당첨 결과</div><div class="rankbig" id="winrank"></div><div class="winname" id="winname"></div><img id="winimg" class="hidden" alt="당첨 상품"><div class="muted" id="winmsg" style="margin-top:10px"></div></div>
+ <div class="row between" style="margin-top:16px"><span class="muted">주황색 카드를 눌러 뽑아봐!</span><button id="drawBtn" onclick="drawOne()">한 장 뽑기</button></div>
+ <div class="cards" id="tickets"></div>
+ <div class="row" style="margin-top:14px"><button class="secondary" onclick="resetDraw()">추첨 초기화</button><button class="secondary" onclick="toggleSettings()">쿠지 설정</button></div>
+</section>
+<section class="panel">
+ <div class="row between"><h2>상품 구성</h2><span class="muted">등급별 수량</span></div>
+ <div id="prizeList" class="prize-list"></div>
+</section>
+<section class="panel hidden" id="settings">
+ <div class="row between"><h2>쿠지 설정</h2><button class="secondary" onclick="toggleSettings()">닫기</button></div>
+ <p class="muted">등급 이름, 상품명, 수량을 입력해. 사진은 기기에서 선택할 수 있어.</p>
+ <div class="formgrid">
+  <div class="field"><label>등급</label><input id="newRank" placeholder="예: A상"></div>
+  <div class="field"><label>상품명</label><input id="newName" placeholder="예: 치이카와 인형"></div>
+  <div class="field"><label>수량</label><input id="newQty" type="number" min="1" max="100" value="1"></div>
+  <div class="field"><label>상품 사진 (선택)</label><input id="newImage" type="file" accept="image/*"></div>
+ </div>
+ <div class="row" style="margin-top:10px"><button onclick="addPrize()">등급 추가</button><button class="secondary" onclick="loadSample()">예시 구성 불러오기</button></div>
+ <hr>
+ <div class="row between"><span class="muted">전체 상품 구성을 삭제하고 새로 시작</span><button class="danger" onclick="clearPrizes()">전체 삭제</button></div>
+ <p class="muted" style="margin-top:12px">※ 이 페이지는 현재 기기의 브라우저에 설정을 저장해. 다른 기기와 자동 동기화되지는 않아.</p>
+</section>
+<footer class="muted" style="text-align:center;margin-top:18px">MY KUJI · 개인용 랜덤 추첨 페이지</footer>
+</main>
+<script>
+const sample=[
+ {id:1,rank:"A상",name:"최상위 상품",qty:1,img:""},
+ {id:2,rank:"B상",name:"인형 / 큰 굿즈",qty:2,img:""},
+ {id:3,rank:"C상",name:"아크릴 굿즈",qty:3,img:""},
+ {id:4,rank:"D상",name:"키링 / 소품",qty:4,img:""},
+ {id:5,rank:"E상",name:"포토카드",qty:5,img:""}
+];
+let prizes=JSON.parse(localStorage.getItem("mykuji_prizes")||"null")||sample;
+let bag=[],history=[];
+function save(){localStorage.setItem("mykuji_prizes",JSON.stringify(prizes));localStorage.setItem("mykuji_history",JSON.stringify(history))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function buildBag(){bag=[];prizes.forEach((p,i)=>{for(let n=0;n<p.qty;n++)bag.push({prizeId:p.id,serial:bag.length})});for(let i=bag.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
+function render(){
+ let total=prizes.reduce((s,p)=>s+Number(p.qty),0), used=history.length, left=Math.max(0,total-used);
+ document.getElementById("remaining").textContent=left;document.getElementById("drawn").textContent=used;document.getElementById("total").textContent=total;
+ document.getElementById("status").textContent=left?"추첨 진행 가능":"모든 제비를 뽑았어";
+ document.getElementById("drawBtn").disabled=!left;
+ document.getElementById("tickets").innerHTML=Array.from({length:total},(_,i)=>`<button class="ticket ${i<used?'drawn':''}" ${i<used?'disabled':''} onclick="drawOne()" aria-label="${i<used?'뽑은 제비':'제비 뽑기'}">${i<used?'✓':'KUJI'}</button>`).join("");
+ document.getElementById("prizeList").innerHTML=prizes.map(p=>`<div class="prize">${p.img?`<img src="${p.img}" alt="">`:`<div class="prize" style="width:54px;height:54px;display:grid;place-items:center;padding:0;color:#ffbd70;font-weight:900">${esc(p.rank)}</div>`}<div><div class="rank">${esc(p.rank)}</div><div class="pname">${esc(p.name)}</div><div class="qty">${p.qty}개 준비</div></div><span class="muted">× ${p.qty}</span></div>`).join("")||'<p class="muted">등록된 상품이 없어. 설정에서 추가해.</p>';
+}
+function drawOne(){
+ if(history.length>=prizes.reduce((s,p)=>s+Number(p.qty),0))return;
+ if(!bag.length)buildBag();
+ let pick=bag.pop(),p=prizes.find(x=>x.id===pick.prizeId);if(!p)return;
+ history.push({rank:p.rank,name:p.name,img:p.img||""});save();
+ document.getElementById("winrank").textContent=p.rank;document.getElementById("winname").textContent=p.name;
+ let im=document.getElementById("winimg");if(p.img){im.src=p.img;im.classList.remove("hidden")}else im.classList.add("hidden");
+ document.getElementById("winmsg").textContent=`${history.length}번째 추첨 결과`;
+ document.getElementById("result").classList.add("show");render();
+}
+function resetDraw(){if(!confirm("추첨 결과를 초기화할까?"))return;history=[];buildBag();document.getElementById("result").classList.remove("show");save();render()}
+function toggleSettings(){document.getElementById("settings").classList.toggle("hidden")}
+function addPrize(){
+ let rank=document.getElementById("newRank").value.trim(),name=document.getElementById("newName").value.trim(),qty=Number(document.getElementById("newQty").value),file=document.getElementById("newImage").files[0];
+ if(!rank||!name||!Number.isInteger(qty)||qty<1){alert("등급, 상품명, 1개 이상의 수량을 입력해.");return}
+ const add=img=>{prizes.push({id:Date.now()+Math.random(),rank,name,qty,img:img||""});history=[];bag=[];save();render();document.getElementById("newRank").value="";document.getElementById("newName").value="";document.getElementById("newQty").value=1;document.getElementById("newImage").value=""};
+ if(file){let r=new FileReader();r.onload=()=>add(r.result);r.readAsDataURL(file)}else add("");
+}
+function loadSample(){if(!confirm("예시 상품 구성으로 바꿀까? 현재 구성은 덮어써."))return;prizes=sample.map(x=>({...x}));history=[];bag=[];save();render()}
+function clearPrizes(){if(!confirm("상품 구성을 전부 삭제할까?"))return;prizes=[];history=[];bag=[];save();render()}
+history=JSON.parse(localStorage.getItem("mykuji_history")||"[]");
+buildBag();bag.splice(0,history.length);render();
+</script>
+</body></html>
